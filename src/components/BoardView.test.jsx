@@ -9,3 +9,14 @@ describe('BoardView', () => {
     expect(screen.getByTestId('board')).toHaveAttribute('data-fen', START_FEN)
   })
 })
+
+describe('BoardView interactive', () => {
+  it('defaults to non-interactive', () => {
+    render(<BoardView fen={START_FEN} />)
+    expect(screen.getByTestId('board')).toHaveAttribute('data-interactive', 'false')
+  })
+  it('marks interactive when enabled', () => {
+    render(<BoardView fen={START_FEN} interactive onMove={() => {}} />)
+    expect(screen.getByTestId('board')).toHaveAttribute('data-interactive', 'true')
+  })
+})
