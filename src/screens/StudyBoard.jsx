@@ -14,17 +14,26 @@ export default function StudyBoard() {
   const [orientation, setOrientation] = useState('white')
   const [playing, setPlaying] = useState(false)
 
+  // React Router keeps this component mounted when only openingId changes, so
+  // the previous opening's variationId/ply would be used on the first render
+  // after the change — throwing (unknown variation) or indexing past a shorter
+  // line. Derive effective values for THIS render, then reset real state after commit.
+  const prevOpeningIdRef = useRef(openingId)
+  const openingChanged = prevOpeningIdRef.current !== openingId
+  const effVariationId = openingChanged ? undefined : variationId
+  const effPly = openingChanged ? 0 : ply
+
   const steps = useMemo(() => {
     if (!opening) return []
-    return buildLine(resolveLine(opening, variationId))
-  }, [opening, variationId])
+    return buildLine(resolveLine(opening, effVariationId))
+  }, [opening, effVariationId])
 
   const comments = useMemo(() => {
     if (!opening) return {}
-    return resolveComments(opening, variationId)
-  }, [opening, variationId])
+    return resolveComments(opening, effVariationId)
+  }, [opening, effVariationId])
 
-  const atEnd = ply >= steps.length - 1
+  const atEnd = effPly >= steps.length - 1
   const intervalRef = useRef(null)
 
   useEffect(() => {
@@ -37,8 +46,9 @@ export default function StudyBoard() {
   }, [playing, atEnd, steps.length])
 
   useEffect(() => {
-    setPly(0)
+    prevOpeningIdRef.current = openingId
     setVariationId(undefined)
+    setPly(0)
     setPlaying(false)
   }, [openingId])
 
@@ -46,9 +56,9 @@ export default function StudyBoard() {
     return <p style={{ padding: 16 }}>オープニングが見つかりません</p>
   }
 
-  const current = steps[ply]
+  const current = steps[effPly] ?? steps[0]
   const lastMove = current.from ? { from: current.from, to: current.to } : null
-  const commentText = comments[ply] ?? (ply === 0 ? opening.summary : '')
+  const commentText = comments[effPly] ?? (effPly === 0 ? opening.summary : '')
 
   function selectVariation(id) {
     setVariationId(id)
@@ -63,11 +73,11 @@ export default function StudyBoard() {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '8px 0' }}>
         <button data-testid="var-trunk"
           onClick={() => selectVariation(undefined)}
-          aria-pressed={!variationId}>幹</button>
+          aria-pressed={!effVariationId}>幹</button>
         {opening.variations.map((v) => (
           <button key={v.id} data-testid={`var-${v.id}`}
             onClick={() => selectVariation(v.id)}
-            aria-pressed={variationId === v.id}>{v.name}</button>
+            aria-pressed={effVariationId === v.id}>{v.name}</button>
         ))}
       </div>
 
@@ -84,7 +94,7 @@ export default function StudyBoard() {
           onClick={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))}>盤反転</button>
       </div>
 
-      <p style={{ fontSize: 13, color: '#666' }}>{ply} / {steps.length - 1} 手目</p>
+      <p style={{ fontSize: 13, color: '#666' }}>{effPly} / {steps.length - 1} 手目</p>
       <p data-testid="comment" style={{ minHeight: '3em' }}>{commentText}</p>
     </div>
   )

@@ -59,7 +59,7 @@ describe('StudyBoard guided mode', () => {
     expect(screen.getByText('オープニングが見つかりません')).toBeInTheDocument()
   })
 
-  it('resets to start when navigating to a different opening', () => {
+  it('resets to start when navigating to a different (shorter) opening', () => {
     function Nav() {
       const nav = useNavigate()
       return <button data-testid="go-sicilian" onClick={() => nav('/study/sicilian-defense')}>go</button>
@@ -72,8 +72,27 @@ describe('StudyBoard guided mode', () => {
         </Routes>
       </MemoryRouter>
     )
-    fireEvent.click(screen.getByTestId('next'))
-    fireEvent.click(screen.getByTestId('next'))
+    // advance to ply 4 — past sicilian's max ply (2); stale ply would crash/misindex
+    for (let i = 0; i < 4; i++) fireEvent.click(screen.getByTestId('next'))
+    fireEvent.click(screen.getByTestId('go-sicilian'))
+    expect(screen.getByRole('heading', { name: 'シシリアン・ディフェンス' })).toBeInTheDocument()
+    expect(screen.getByTestId('board')).toHaveAttribute('data-fen', START_FEN)
+  })
+
+  it('does not crash navigating away after selecting a variation', () => {
+    function Nav() {
+      const nav = useNavigate()
+      return <button data-testid="go-sicilian" onClick={() => nav('/study/sicilian-defense')}>go</button>
+    }
+    render(
+      <MemoryRouter initialEntries={['/study/italian-game']}>
+        <Nav />
+        <Routes>
+          <Route path="/study/:openingId" element={<StudyBoard />} />
+        </Routes>
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByTestId('var-giuoco-piano'))
     fireEvent.click(screen.getByTestId('go-sicilian'))
     expect(screen.getByRole('heading', { name: 'シシリアン・ディフェンス' })).toBeInTheDocument()
     expect(screen.getByTestId('board')).toHaveAttribute('data-fen', START_FEN)
