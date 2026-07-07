@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getOpeningById } from '../data/OpeningStore.js'
 import { detailUrl } from '../data/detailUrl.js'
@@ -9,7 +9,7 @@ import NextMoveQuiz from '../quiz/NextMoveQuiz.jsx'
 import PlayVsEngine from './PlayVsEngine.jsx'
 import { buildQuizSession } from '../quiz/QuizEngine.js'
 import { createEngine } from '../engine/createEngine.js'
-import { getDifficulty } from '../data/UserData.js'
+import { getDifficulty, setDifficulty } from '../data/UserData.js'
 
 const MODES = [
   { id: 'guide', label: '📖 ガイド' },
@@ -21,7 +21,8 @@ export default function StudyBoard() {
   const { openingId } = useParams()
   const opening = getOpeningById(openingId)
   const [mode, setMode] = useState('guide')
-  const [playFen, setPlayFen] = useState(null)
+  const [play, setPlay] = useState(null) // { id, fen, engine }
+  const playIdRef = useRef(0)
 
   const quizQuestions = useMemo(
     () => (opening ? buildQuizSession({ type: 'next-move', openings: [opening], count: 5 }) : []),
@@ -33,7 +34,8 @@ export default function StudyBoard() {
   }
 
   function startPlay(fen) {
-    setPlayFen(fen)
+    playIdRef.current += 1
+    setPlay({ id: playIdRef.current, fen, engine: createEngine() })
     setMode('play')
   }
 
@@ -69,9 +71,10 @@ export default function StudyBoard() {
         />
       )}
       {mode === 'explore' && <ExploreMode key={openingId} opening={opening} onPlayFromHere={startPlay} />}
-      {mode === 'play' && playFen && (
-        <PlayVsEngine key={playFen} initialFen={playFen} engine={createEngine()}
-          initialDifficulty={getDifficulty()} onExit={() => setMode('guide')} />
+      {mode === 'play' && play && (
+        <PlayVsEngine key={play.id} initialFen={play.fen} engine={play.engine}
+          initialDifficulty={getDifficulty()} onDifficultyChange={setDifficulty}
+          onExit={() => setMode('guide')} />
       )}
     </div>
   )

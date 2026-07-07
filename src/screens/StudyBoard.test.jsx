@@ -57,4 +57,10 @@ describe('StudyBoard shell', () => {
     fireEvent.click(screen.getByTestId('play-from-here'))
     expect(screen.getByTestId('play-screen')).toBeInTheDocument()
   })
+  it('enters play mode from the explore button', () => {
+    renderAt('/study/italian-game')
+    fireEvent.click(screen.getByTestId('mode-explore'))
+    fireEvent.click(screen.getByTestId('play-from-here'))
+    expect(screen.getByTestId('play-screen')).toBeInTheDocument()
+  })
 })

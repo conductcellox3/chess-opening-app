@@ -6,7 +6,7 @@ import BoardView from '../components/BoardView.jsx'
 const RESULT_LABEL = { checkmate: '詰み', stalemate: 'ステイルメイト', draw: '引き分け' }
 const sideToMove = (fen) => (fen.includes(' w ') ? 'white' : 'black')
 
-export default function PlayVsEngine({ initialFen, engine, onExit, initialDifficulty = 'medium' }) {
+export default function PlayVsEngine({ initialFen, engine, onExit, onDifficultyChange, initialDifficulty = 'medium' }) {
   const yourSide = sideToMove(initialFen) // あなたの色は開始局面で固定（盤反転で変わらない）
   const [history, setHistory] = useState([initialFen])
   const [index, setIndex] = useState(0)
@@ -68,6 +68,7 @@ export default function PlayVsEngine({ initialFen, engine, onExit, initialDiffic
     setDifficulty(key)
     difficultyRef.current = key
     engine.setSkill(DIFFICULTIES[key].skill)
+    if (onDifficultyChange) onDifficultyChange(key)
   }
 
   return (

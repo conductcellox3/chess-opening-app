@@ -46,6 +46,14 @@ describe('PlayVsEngine', () => {
     fireEvent.click(screen.getByTestId('play-nf3'))
     await waitFor(() => expect(engine.bestMove).toHaveBeenCalledTimes(2))
   })
+  it('reports difficulty changes via onDifficultyChange', () => {
+    const engine = mockEngine('e7e5')
+    const onDifficultyChange = vi.fn()
+    render(<PlayVsEngine initialFen={START_FEN} engine={engine} onExit={() => {}} onDifficultyChange={onDifficultyChange} />)
+    fireEvent.click(screen.getByTestId('diff-strong'))
+    expect(onDifficultyChange).toHaveBeenCalledWith('strong')
+    expect(engine.setSkill).toHaveBeenCalled()
+  })
 })
 
 function deferredEngine() {
