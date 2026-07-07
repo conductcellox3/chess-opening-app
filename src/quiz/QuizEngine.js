@@ -85,12 +85,9 @@ export function generateName(target, pool, rng = Math.random) {
 export function generateReorder(target, rng = Math.random) {
   const ordered = target.line
   let shuffled = shuffle(ordered, rng)
-  if (ordered.length > 1) {
-    let guard = 0
-    while (shuffled.every((s, i) => s === ordered[i]) && guard < 10) {
-      shuffled = shuffle(ordered, rng)
-      guard++
-    }
+  if (ordered.length > 1 && shuffled.every((s, i) => s === ordered[i])) {
+    // rng が同一順を返した場合の確実なフォールバック（1つ回転で必ず異なる順にする）
+    shuffled = ordered.slice(1).concat(ordered[0])
   }
   return {
     type: 'reorder',

@@ -70,4 +70,15 @@ describe('buildQuizSession', () => {
     expect(qs.length).toBeGreaterThan(0)
     expect(qs.every((q) => q.type === 'name')).toBe(true)
   })
+  it('reorder shuffled order always differs from the original', () => {
+    const qs = buildQuizSession({ type: 'reorder', openings: [sicilian], count: 8, rng: () => 0.5 })
+    const reorderQs = qs.filter((q) => q.type === 'reorder')
+    expect(reorderQs.length).toBeGreaterThan(0)
+    for (const q of reorderQs) {
+      if (q.payload.orderedSans.length > 1) {
+        expect(q.payload.shuffledSans).not.toEqual(q.payload.orderedSans)
+        expect(q.payload.shuffledSans.slice().sort()).toEqual(q.payload.orderedSans.slice().sort())
+      }
+    }
+  })
 })
