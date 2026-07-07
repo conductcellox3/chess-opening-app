@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { START_FEN, buildLine, isLegalSan, moveToSan, applyMove } from './ChessEngine.js'
+import { START_FEN, buildLine, isLegalSan, moveToSan, applyMove, uciToMove, gameStatus } from './ChessEngine.js'
 
 describe('buildLine', () => {
   it('returns start position as index 0 with null move', () => {
@@ -50,5 +50,34 @@ describe('moveToSan', () => {
   })
   it('returns null for an illegal move', () => {
     expect(moveToSan(START_FEN, 'e2', 'e5')).toBeNull()
+  })
+})
+
+describe('uciToMove', () => {
+  it('parses a normal move', () => {
+    expect(uciToMove('e2e4')).toEqual({ from: 'e2', to: 'e4' })
+  })
+  it('parses a promotion move', () => {
+    expect(uciToMove('e7e8q')).toEqual({ from: 'e7', to: 'e8', promotion: 'q' })
+  })
+})
+
+describe('gameStatus', () => {
+  it('reports not over for the start position', () => {
+    expect(gameStatus(START_FEN)).toEqual({ over: false, result: null })
+  })
+  it('detects checkmate (fool\'s mate)', () => {
+    // 1.f3 e5 2.g4 Qh4#
+    const fen = 'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3'
+    expect(gameStatus(fen)).toEqual({ over: true, result: 'checkmate' })
+  })
+})
+
+describe('applyMove promotion', () => {
+  it('promotes to the requested piece', () => {
+    // 白ポーン b7、黒キング e8 とは無関係な単純な成り局面
+    const fen = '8/P7/8/8/8/8/8/k6K w - - 0 1'
+    const r = applyMove(fen, 'a7', 'a8', 'q')
+    expect(r.san).toBe('a8=Q+')
   })
 })
