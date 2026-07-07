@@ -35,6 +35,10 @@ button[aria-pressed="true"] { background: #d7e8ff; border-color: #4a90d9; font-w
   padding: 8px 18px;
 }
 
+/* 学習盤のモードタブ */
+.mode-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.mode-tabs button { padding: 8px 12px; font-size: 14px; }
+
 /* 下部タブバー */
 .app-shell { min-height: 100vh; }
 .app-main { padding-bottom: 64px; }  /* タブバー分の余白 */
