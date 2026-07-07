@@ -35,3 +35,46 @@ export function generateNextMove(opening, variationId, ply) {
     },
   }
 }
+
+/** rng でシャッフルした新配列を返す（Fisher–Yates） */
+function shuffle(arr, rng = Math.random) {
+  const a = arr.slice()
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+/** 全 openings の全ラインを平坦化した名前プール */
+export function namePool(openings) {
+  return openings.flatMap((o) => enumerateLines(o))
+}
+
+/**
+ * 名前当てクイズを1問生成（最大4択、名前は重複させない）。
+ * @param {object} target pool の1要素 @param {object[]} pool @param {()=>number} rng
+ */
+export function generateName(target, pool, rng = Math.random) {
+  const distractors = shuffle(
+    pool.filter((p) => p.name !== target.name),
+    rng
+  )
+  const uniqueNames = []
+  for (const d of distractors) {
+    if (!uniqueNames.includes(d.name)) uniqueNames.push(d.name)
+    if (uniqueNames.length >= 3) break
+  }
+  const choices = shuffle([target.name, ...uniqueNames], rng)
+  return {
+    type: 'name',
+    openingId: target.openingId,
+    variationId: target.variationId,
+    prompt: 'この手順のオープニング名は？',
+    payload: {
+      moves: target.line,
+      choices,
+      answerIndex: choices.indexOf(target.name),
+    },
+  }
+}
