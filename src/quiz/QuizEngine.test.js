@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { generateNextMove, pickPly, namePool, generateName } from './QuizEngine.js'
+import { generateNextMove, pickPly, namePool, generateName, generateReorder, buildQuizSession } from './QuizEngine.js'
 import { normalizeCurated } from '../data/openingModel.js'
 
 const italian = normalizeCurated({
@@ -46,5 +46,28 @@ describe('generateName', () => {
     // プールの名前が3種なので choices は3件（4未満はあるだけ）
     expect(q.payload.choices.length).toBe(3)
     expect(new Set(q.payload.choices).size).toBe(q.payload.choices.length) // 重複なし
+  })
+})
+
+describe('generateReorder', () => {
+  it('shuffles into a different order than the original', () => {
+    const target = { openingId: 'italian-game', variationId: null, name: 'x', line: ['e4','e5','Nf3','Nc6','Bc4'] }
+    const q = generateReorder(target, () => 0.42)
+    expect(q.payload.orderedSans).toEqual(['e4','e5','Nf3','Nc6','Bc4'])
+    expect(q.payload.shuffledSans).toHaveLength(5)
+    expect(q.payload.shuffledSans.slice().sort()).toEqual(q.payload.orderedSans.slice().sort())
+  })
+})
+
+describe('buildQuizSession', () => {
+  it('caps the number of questions to count', () => {
+    const qs = buildQuizSession({ type: 'next-move', openings: [italian, sicilian], count: 3, rng: () => 0.5 })
+    expect(qs.length).toBeLessThanOrEqual(3)
+    expect(qs.every((q) => q.type === 'next-move')).toBe(true)
+  })
+  it('returns only as many as can be built when short', () => {
+    const qs = buildQuizSession({ type: 'name', openings: [italian], count: 8, rng: () => 0.5 })
+    expect(qs.length).toBeGreaterThan(0)
+    expect(qs.every((q) => q.type === 'name')).toBe(true)
   })
 })

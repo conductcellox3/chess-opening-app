@@ -78,3 +78,45 @@ export function generateName(target, pool, rng = Math.random) {
     },
   }
 }
+
+/**
+ * 並べ替えクイズを1問生成（元と異なる順にシャッフル）。
+ */
+export function generateReorder(target, rng = Math.random) {
+  const ordered = target.line
+  let shuffled = shuffle(ordered, rng)
+  if (ordered.length > 1) {
+    let guard = 0
+    while (shuffled.every((s, i) => s === ordered[i]) && guard < 10) {
+      shuffled = shuffle(ordered, rng)
+      guard++
+    }
+  }
+  return {
+    type: 'reorder',
+    openingId: target.openingId,
+    variationId: target.variationId,
+    prompt: '手を正しい順にタップしてください',
+    payload: { orderedSans: ordered, shuffledSans: shuffled },
+  }
+}
+
+/**
+ * 種類ごとにクイズセッションを生成（作れる分だけ、最大 count）。
+ * @param {{type:string, openings:object[], count?:number, rng?:()=>number}} opts
+ */
+export function buildQuizSession({ type, openings, count = 8, rng = Math.random }) {
+  const pool = namePool(openings)
+  let questions = []
+  if (type === 'next-move') {
+    questions = pool.map((entry) => {
+      const opening = openings.find((o) => o.id === entry.openingId)
+      return generateNextMove(opening, entry.variationId, pickPly(entry.line.length, rng))
+    })
+  } else if (type === 'name') {
+    questions = pool.map((entry) => generateName(entry, pool, rng))
+  } else if (type === 'reorder') {
+    questions = pool.filter((e) => e.line.length >= 2).map((entry) => generateReorder(entry, rng))
+  }
+  return shuffle(questions, rng).slice(0, count)
+}
