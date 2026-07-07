@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { START_FEN } from '../engine/ChessEngine.js'
+import { detailUrl } from '../data/detailUrl.js'
+import { searchDictionary } from '../data/OpeningStore.js'
 import StudyBoard from './StudyBoard.jsx'
 
 function renderAt(path) {
@@ -27,5 +29,20 @@ describe('StudyBoard shell', () => {
   it('shows not-found for unknown opening', () => {
     renderAt('/study/nope')
     expect(screen.getByText('オープニングが見つかりません')).toBeInTheDocument()
+  })
+  it('shows an external detail link for the opening', () => {
+    renderAt('/study/italian-game')
+    const link = screen.getByTestId('detail-link')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link.getAttribute('href')).toContain('google.com/search')
+  })
+  it('renders a dictionary opening in guide mode', () => {
+    const dictOpening = searchDictionary('Najdorf', 'all')[0]
+    expect(dictOpening.id).toMatch(/^dict-/)
+    renderAt(`/study/${dictOpening.id}`)
+    // guide mode board is present and the study controls render (no crash on trunk-only, no variations)
+    expect(screen.getByTestId('board')).toBeInTheDocument()
+    expect(screen.getByTestId('next')).toBeInTheDocument()
+    expect(screen.getByTestId('var-trunk')).toBeInTheDocument()
   })
 })

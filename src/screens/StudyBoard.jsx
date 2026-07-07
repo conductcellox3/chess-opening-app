@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getOpeningById } from '../data/OpeningStore.js'
+import { detailUrl } from '../data/detailUrl.js'
 import GuideMode from './study/GuideMode.jsx'
 import ExploreMode from './study/ExploreMode.jsx'
 import NextMoveQuiz from '../quiz/NextMoveQuiz.jsx'
@@ -29,6 +30,15 @@ export default function StudyBoard() {
   return (
     <div style={{ padding: 12 }}>
       <h2 style={{ margin: '4px 0' }}>{opening.name}</h2>
+      <a
+        data-testid="detail-link"
+        href={detailUrl(opening)}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{ fontSize: 13, color: '#1769c4' }}
+      >
+        🔎 もっと詳しく（外部）
+      </a>
       <div className="mode-tabs">
         {MODES.map((m) => (
           <button key={m.id} data-testid={`mode-${m.id}`}

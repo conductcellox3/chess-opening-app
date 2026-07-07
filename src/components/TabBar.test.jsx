@@ -21,4 +21,9 @@ describe('TabBar', () => {
     renderAt('/quiz')
     expect(screen.getByTestId('tab-quiz')).toHaveAttribute('aria-current', 'page')
   })
+  it('links to the dictionary and marks it active on /dictionary', () => {
+    render(<MemoryRouter initialEntries={['/dictionary']}><TabBar /></MemoryRouter>)
+    expect(screen.getByTestId('tab-dictionary')).toHaveAttribute('href', '/dictionary')
+    expect(screen.getByTestId('tab-dictionary')).toHaveAttribute('aria-current', 'page')
+  })
 })

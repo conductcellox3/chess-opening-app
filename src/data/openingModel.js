@@ -80,3 +80,25 @@ export function resolveComments(opening, variationId) {
   }
   return result
 }
+
+/**
+ * 辞典エントリを共通の正規化形へ（表示名は日本語優先）。
+ * @param {object} entry
+ * @returns {object} NormalizedOpening（辞典）
+ */
+export function normalizeDictionary(entry) {
+  return {
+    id: entry.id,
+    name: entry.nameJa ?? entry.name,
+    nameEn: entry.name,
+    nameJa: entry.nameJa ?? null,
+    eco: entry.eco ?? '',
+    category: entry.category ?? 'その他',
+    summary: '',
+    source: 'dictionary',
+    trunk: entry.moves ?? [],
+    comments: {},
+    variations: [],
+    refUrl: entry.refUrl ?? null,
+  }
+}
