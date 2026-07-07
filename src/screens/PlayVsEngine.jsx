@@ -14,6 +14,7 @@ export default function PlayVsEngine({ initialFen, engine, onExit, onDifficultyC
   const [orientation, setOrientation] = useState(yourSide)
   const [difficulty, setDifficulty] = useState(initialDifficulty)
   const [engineError, setEngineError] = useState(false)
+  const [ready, setReady] = useState(false)
 
   const mountedRef = useRef(true)
   const difficultyRef = useRef(initialDifficulty)
@@ -22,7 +23,7 @@ export default function PlayVsEngine({ initialFen, engine, onExit, onDifficultyC
     mountedRef.current = true
     engine
       .init()
-      .then(() => { if (mountedRef.current) engine.setSkill(DIFFICULTIES[difficultyRef.current].skill) })
+      .then(() => { if (mountedRef.current) { engine.setSkill(DIFFICULTIES[difficultyRef.current].skill); setReady(true) } })
       .catch(() => { if (mountedRef.current) setEngineError(true) })
     return () => { mountedRef.current = false; engine.dispose() }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -34,10 +35,11 @@ export default function PlayVsEngine({ initialFen, engine, onExit, onDifficultyC
   const atLast = index === history.length - 1
   // atLast は含めない：過去の局面（自分の手番）で指すと分岐できる必要がある
   // （下部キャプション「ここで指すと新しい変化になります」と一致）。thinking ロックで多重 bestMove は防止。
-  const canMove = !thinking && !status.over && yourTurn
+  const canMove = ready && !thinking && !status.over && yourTurn && !engineError
 
   async function handleMove(from, to) {
     if (!canMove) return
+    setEngineError(false)
     const applied = applyMove(fen, from, to)
     if (!applied) return
     // 過去局面からの手なら先を切り捨てて分岐
@@ -61,6 +63,8 @@ export default function PlayVsEngine({ initialFen, engine, onExit, onDifficultyC
       // 応答は applied.fen（branched の末尾）に対するもの。thinking 中は他操作をロックしているので branched は不変。
       setHistory([...branched, eng.fen])
       setIndex(branched.length)
+    } else if (mountedRef.current) {
+      setEngineError(true)
     }
   }
 
@@ -76,14 +80,14 @@ export default function PlayVsEngine({ initialFen, engine, onExit, onDifficultyC
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '6px 0' }}>
         <button data-testid="exit" onClick={onExit}>← 学習に戻る</button>
         <span style={{ marginLeft: 'auto', fontSize: 13, color: '#666' }} data-testid="thinking">
-          {thinking ? '考え中…' : ''}
+          {!ready && !engineError ? '準備中…' : thinking ? '考え中…' : ''}
         </span>
       </div>
 
       <div className="variation-chips">
         {Object.entries(DIFFICULTIES).map(([key, d]) => (
           <button key={key} data-testid={`diff-${key}`} onClick={() => changeDifficulty(key)}
-            aria-pressed={difficulty === key}>{d.label}</button>
+            aria-pressed={difficulty === key} disabled={thinking}>{d.label}</button>
         ))}
       </div>
 

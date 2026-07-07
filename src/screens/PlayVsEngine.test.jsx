@@ -26,6 +26,7 @@ describe('PlayVsEngine', () => {
   it('plays your move then the engine replies', async () => {
     const engine = mockEngine('e7e5')
     render(<PlayVsEngine initialFen={START_FEN} engine={engine} onExit={() => {}} />)
+    await waitFor(() => expect(screen.getByTestId('board')).toHaveAttribute('data-interactive', 'true'))
     fireEvent.click(screen.getByTestId('play-e4'))
     await waitFor(() => expect(engine.bestMove).toHaveBeenCalled())
     // エンジンの e7e5 が適用され、黒ポーンが e5 に動いた局面になっている
@@ -36,6 +37,7 @@ describe('PlayVsEngine', () => {
   it('rewinds with back and branches on a new move', async () => {
     const engine = mockEngine('e7e5')
     render(<PlayVsEngine initialFen={START_FEN} engine={engine} onExit={() => {}} />)
+    await waitFor(() => expect(screen.getByTestId('board')).toHaveAttribute('data-interactive', 'true'))
     fireEvent.click(screen.getByTestId('play-e4'))
     await waitFor(() => expect(engine.bestMove).toHaveBeenCalledTimes(1))
     // 2手戻す → 初期局面
@@ -46,10 +48,11 @@ describe('PlayVsEngine', () => {
     fireEvent.click(screen.getByTestId('play-nf3'))
     await waitFor(() => expect(engine.bestMove).toHaveBeenCalledTimes(2))
   })
-  it('reports difficulty changes via onDifficultyChange', () => {
+  it('reports difficulty changes via onDifficultyChange', async () => {
     const engine = mockEngine('e7e5')
     const onDifficultyChange = vi.fn()
     render(<PlayVsEngine initialFen={START_FEN} engine={engine} onExit={() => {}} onDifficultyChange={onDifficultyChange} />)
+    await waitFor(() => expect(screen.getByTestId('board')).toHaveAttribute('data-interactive', 'true'))
     fireEvent.click(screen.getByTestId('diff-strong'))
     expect(onDifficultyChange).toHaveBeenCalledWith('strong')
     expect(engine.setSkill).toHaveBeenCalled()
@@ -68,15 +71,17 @@ function deferredEngine() {
 }
 
 describe('PlayVsEngine hardening', () => {
-  it('flipping the board does not lock you out of your turn', () => {
+  it('flipping the board does not lock you out of your turn', async () => {
     const engine = mockEngine('e7e5')
     render(<PlayVsEngine initialFen={START_FEN} engine={engine} onExit={() => {}} />)
+    await waitFor(() => expect(screen.getByTestId('board')).toHaveAttribute('data-interactive', 'true'))
     fireEvent.click(screen.getByTestId('flip'))
     expect(screen.getByTestId('board')).toHaveAttribute('data-interactive', 'true')
   })
   it('locks back/restart while the engine is thinking', async () => {
     const { engine } = deferredEngine()
     render(<PlayVsEngine initialFen={START_FEN} engine={engine} onExit={() => {}} />)
+    await waitFor(() => expect(screen.getByTestId('board')).toHaveAttribute('data-interactive', 'true'))
     fireEvent.click(screen.getByTestId('play-e4'))
     await waitFor(() => expect(engine.bestMove).toHaveBeenCalled())
     expect(screen.getByTestId('thinking').textContent).toContain('考え中')
@@ -86,10 +91,29 @@ describe('PlayVsEngine hardening', () => {
   it('unlocks and shows an error if the engine call fails', async () => {
     const { engine, reject } = deferredEngine()
     render(<PlayVsEngine initialFen={START_FEN} engine={engine} onExit={() => {}} />)
+    await waitFor(() => expect(screen.getByTestId('board')).toHaveAttribute('data-interactive', 'true'))
     fireEvent.click(screen.getByTestId('play-e4'))
     await waitFor(() => expect(engine.bestMove).toHaveBeenCalled())
     reject(new Error('boom'))
     await waitFor(() => expect(screen.getByTestId('thinking').textContent).not.toContain('考え中'))
     expect(screen.getByTestId('result').textContent).toContain('エラー')
+  })
+  it('does not accept moves until the engine is ready', async () => {
+    let resolveInit
+    const engine = {
+      init: vi.fn(() => new Promise((r) => { resolveInit = r })),
+      setSkill: vi.fn(),
+      bestMove: vi.fn().mockResolvedValue('e7e5'),
+      dispose: vi.fn(),
+    }
+    render(<PlayVsEngine initialFen={START_FEN} engine={engine} onExit={() => {}} />)
+    expect(screen.getByTestId('board')).toHaveAttribute('data-interactive', 'false')
+    fireEvent.click(screen.getByTestId('play-e4'))
+    expect(engine.bestMove).not.toHaveBeenCalled()
+    resolveInit()
+    await waitFor(() => expect(screen.getByTestId('board')).toHaveAttribute('data-interactive', 'true'))
+    expect(engine.setSkill).toHaveBeenCalled()
+    fireEvent.click(screen.getByTestId('play-e4'))
+    await waitFor(() => expect(engine.bestMove).toHaveBeenCalled())
   })
 })
