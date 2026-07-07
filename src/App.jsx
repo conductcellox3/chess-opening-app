@@ -4,6 +4,7 @@ import Home from './screens/Home.jsx'
 import StudyBoard from './screens/StudyBoard.jsx'
 import QuizScreen from './screens/QuizScreen.jsx'
 import DictionaryScreen from './screens/DictionaryScreen.jsx'
+import FavoritesScreen from './screens/FavoritesScreen.jsx'
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
           <Route path="/study/:openingId" element={<StudyBoard />} />
           <Route path="/quiz" element={<QuizScreen />} />
           <Route path="/quiz/play" element={<QuizScreen />} />
+          <Route path="/favorites" element={<FavoritesScreen />} />
         </Route>
       </Routes>
     </BrowserRouter>

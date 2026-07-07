@@ -26,4 +26,9 @@ describe('TabBar', () => {
     expect(screen.getByTestId('tab-dictionary')).toHaveAttribute('href', '/dictionary')
     expect(screen.getByTestId('tab-dictionary')).toHaveAttribute('aria-current', 'page')
   })
+  it('links to favorites and marks it active on /favorites', () => {
+    render(<MemoryRouter initialEntries={['/favorites']}><TabBar /></MemoryRouter>)
+    expect(screen.getByTestId('tab-favorites')).toHaveAttribute('href', '/favorites')
+    expect(screen.getByTestId('tab-favorites')).toHaveAttribute('aria-current', 'page')
+  })
 })

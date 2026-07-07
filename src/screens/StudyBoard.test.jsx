@@ -45,4 +45,8 @@ describe('StudyBoard shell', () => {
     expect(screen.getByTestId('next')).toBeInTheDocument()
     expect(screen.getByTestId('var-trunk')).toBeInTheDocument()
   })
+  it('shows a favorite toggle for the opening', () => {
+    renderAt('/study/italian-game')
+    expect(screen.getByTestId('fav-btn')).toBeInTheDocument()
+  })
 })
