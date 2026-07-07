@@ -4,7 +4,7 @@ import { buildLine } from '../engine/ChessEngine.js'
 
 describe('dictionary.json', () => {
   it('has thousands of entries', () => {
-    expect(dictionary.length).toBeGreaterThan(3000)
+    expect(dictionary.length).toBeGreaterThan(3600)
   })
   it('every entry has id, eco, name, category and non-empty moves', () => {
     for (const e of dictionary) {

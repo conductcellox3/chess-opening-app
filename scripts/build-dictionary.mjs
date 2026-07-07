@@ -31,8 +31,11 @@ for (const vol of ['a', 'b', 'c', 'd', 'e']) {
     const sans = pgnToSans(pgn)
     if (sans.length === 0 || !isLegal(sans)) { skipped++; continue }
     const entry = buildEntry(eco, name, sans, JA_OPENINGS)
-    if (seen.has(entry.id)) { skipped++; continue }
-    seen.add(entry.id)
+    let uid = entry.id
+    let n = 2
+    while (seen.has(uid)) { uid = `${entry.id}-${n}`; n++ }
+    entry.id = uid
+    seen.add(uid)
     entries.push(entry)
   }
 }
