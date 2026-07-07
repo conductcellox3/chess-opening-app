@@ -1,0 +1,4 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f5f5f5; color: #222; }
+#root { max-width: 480px; margin: 0 auto; min-height: 100vh; background: #fff; }
+button { font: inherit; }
