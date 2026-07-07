@@ -54,6 +54,14 @@ describe('StudyBoard guided mode', () => {
     expect(screen.getByTestId('comment').textContent).toContain('f7')
   })
 
+  it('shows a variation comment at the right ply after switching', () => {
+    renderAt('/study/italian-game')
+    fireEvent.click(screen.getByTestId('var-giuoco-piano'))
+    // giuoco-piano: fromPly 5, comment "1" -> absolute ply 6
+    for (let i = 0; i < 6; i++) fireEvent.click(screen.getByTestId('next'))
+    expect(screen.getByTestId('comment').textContent).toContain('静かなゲーム')
+  })
+
   it('shows a not-found message for unknown opening', () => {
     renderAt('/study/nope')
     expect(screen.getByText('オープニングが見つかりません')).toBeInTheDocument()

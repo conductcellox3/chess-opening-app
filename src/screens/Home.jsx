@@ -14,7 +14,7 @@ export default function Home() {
               <div style={{ fontWeight: 'bold' }}>{o.name}</div>
               <div style={{ fontSize: 12, color: '#888' }}>{o.category}</div>
               <div style={{ fontSize: 13, color: '#555', marginTop: 4 }}>
-                {o.summary.slice(0, 60)}…
+                {o.summary.length > 60 ? o.summary.slice(0, 60) + '…' : o.summary}
               </div>
             </div>
           </Link>
