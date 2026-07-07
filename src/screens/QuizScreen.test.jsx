@@ -44,4 +44,13 @@ describe('QuizScreen', () => {
     fireEvent.click(screen.getByTestId('finish'))
     expect(screen.getByTestId('score').textContent).toMatch(/100\s*%/)
   })
+
+  it('shows the cannot-build message for an empty favorites range', () => {
+    localStorage.clear()
+    renderScreen()
+    fireEvent.click(screen.getByTestId('type-next-move'))
+    fireEvent.click(screen.getByTestId('range-favorites'))
+    fireEvent.click(screen.getByTestId('start'))
+    expect(screen.getByText(/問題を作れません/)).toBeInTheDocument()
+  })
 })
