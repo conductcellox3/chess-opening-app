@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getOpeningById } from '../data/OpeningStore.js'
 import GuideMode from './study/GuideMode.jsx'
@@ -17,6 +17,11 @@ export default function StudyBoard() {
   const opening = getOpeningById(openingId)
   const [mode, setMode] = useState('guide')
 
+  const quizQuestions = useMemo(
+    () => (opening ? buildQuizSession({ type: 'next-move', openings: [opening], count: 5 }) : []),
+    [openingId, opening]
+  )
+
   if (!opening) {
     return <p style={{ padding: 16 }}>オープニングが見つかりません</p>
   }
@@ -34,7 +39,7 @@ export default function StudyBoard() {
       {mode === 'quiz' && (
         <NextMoveQuiz
           key={openingId}
-          questions={buildQuizSession({ type: 'next-move', openings: [opening], count: 5 })}
+          questions={quizQuestions}
           onFinish={() => setMode('guide')}
         />
       )}

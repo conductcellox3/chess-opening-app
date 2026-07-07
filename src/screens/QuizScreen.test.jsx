@@ -22,4 +22,14 @@ describe('QuizScreen', () => {
     fireEvent.click(screen.getByTestId('finish'))
     expect(screen.getByTestId('score').textContent).toMatch(/100\s*%/)
   })
+
+  it('starts a reorder session filtered to a category', () => {
+    renderScreen()
+    fireEvent.click(screen.getByTestId('type-reorder'))
+    // pick a real category range (exact string from curated data)
+    fireEvent.click(screen.getByTestId('range-1.e4 e5 (オープンゲーム)'))
+    fireEvent.click(screen.getByTestId('start'))
+    // reorder quiz renders its prompt (no crash, correct dispatch)
+    expect(screen.getByText(/正しい順にタップ/)).toBeInTheDocument()
+  })
 })

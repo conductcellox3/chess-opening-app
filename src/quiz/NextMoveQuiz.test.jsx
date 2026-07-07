@@ -36,4 +36,13 @@ describe('NextMoveQuiz', () => {
     fireEvent.click(screen.getByTestId('next-q'))
     expect(onFinish).toHaveBeenCalledWith(0, 1)
   })
+  it('advances through multiple questions and reports the partial score', () => {
+    const onFinish = vi.fn()
+    render(<NextMoveQuiz questions={[q, q]} onFinish={onFinish} />)
+    fireEvent.click(screen.getByTestId('play-correct')) // Q1 correct
+    fireEvent.click(screen.getByTestId('next-q'))
+    fireEvent.click(screen.getByTestId('play-wrong'))   // Q2 wrong
+    fireEvent.click(screen.getByTestId('next-q'))
+    expect(onFinish).toHaveBeenCalledWith(1, 2)
+  })
 })
