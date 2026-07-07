@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getOpeningById } from '../data/OpeningStore.js'
 import GuideMode from './study/GuideMode.jsx'
+import NextMoveQuiz from '../quiz/NextMoveQuiz.jsx'
+import { buildQuizSession } from '../quiz/QuizEngine.js'
 
 const MODES = [
   { id: 'guide', label: '📖 ガイド' },
@@ -28,7 +30,13 @@ export default function StudyBoard() {
         ))}
       </div>
       {mode === 'guide' && <GuideMode key={openingId} opening={opening} />}
-      {mode === 'quiz' && <p data-testid="mode-quiz-body">（一手クイズは準備中）</p>}
+      {mode === 'quiz' && (
+        <NextMoveQuiz
+          key={openingId}
+          questions={buildQuizSession({ type: 'next-move', openings: [opening], count: 5 })}
+          onFinish={() => setMode('guide')}
+        />
+      )}
       {mode === 'explore' && <p data-testid="mode-explore-body">（探索は準備中）</p>}
     </div>
   )
