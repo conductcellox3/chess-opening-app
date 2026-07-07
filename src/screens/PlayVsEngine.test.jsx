@@ -47,3 +47,41 @@ describe('PlayVsEngine', () => {
     await waitFor(() => expect(engine.bestMove).toHaveBeenCalledTimes(2))
   })
 })
+
+function deferredEngine() {
+  let resolveFn, rejectFn
+  const engine = {
+    init: vi.fn().mockResolvedValue(undefined),
+    setSkill: vi.fn(),
+    bestMove: vi.fn(() => new Promise((res, rej) => { resolveFn = res; rejectFn = rej })),
+    dispose: vi.fn(),
+  }
+  return { engine, resolve: (v) => resolveFn(v), reject: (e) => rejectFn(e) }
+}
+
+describe('PlayVsEngine hardening', () => {
+  it('flipping the board does not lock you out of your turn', () => {
+    const engine = mockEngine('e7e5')
+    render(<PlayVsEngine initialFen={START_FEN} engine={engine} onExit={() => {}} />)
+    fireEvent.click(screen.getByTestId('flip'))
+    expect(screen.getByTestId('board')).toHaveAttribute('data-interactive', 'true')
+  })
+  it('locks back/restart while the engine is thinking', async () => {
+    const { engine } = deferredEngine()
+    render(<PlayVsEngine initialFen={START_FEN} engine={engine} onExit={() => {}} />)
+    fireEvent.click(screen.getByTestId('play-e4'))
+    await waitFor(() => expect(engine.bestMove).toHaveBeenCalled())
+    expect(screen.getByTestId('thinking').textContent).toContain('考え中')
+    expect(screen.getByTestId('back')).toBeDisabled()
+    expect(screen.getByTestId('restart')).toBeDisabled()
+  })
+  it('unlocks and shows an error if the engine call fails', async () => {
+    const { engine, reject } = deferredEngine()
+    render(<PlayVsEngine initialFen={START_FEN} engine={engine} onExit={() => {}} />)
+    fireEvent.click(screen.getByTestId('play-e4'))
+    await waitFor(() => expect(engine.bestMove).toHaveBeenCalled())
+    reject(new Error('boom'))
+    await waitFor(() => expect(screen.getByTestId('thinking').textContent).not.toContain('考え中'))
+    expect(screen.getByTestId('result').textContent).toContain('エラー')
+  })
+})
