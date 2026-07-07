@@ -4,7 +4,7 @@ import { buildLine } from '../../engine/ChessEngine.js'
 import { matchLine } from '../../match/MatchEngine.js'
 import BoardView from '../../components/BoardView.jsx'
 
-export default function ExploreMode() {
+export default function ExploreMode({ onPlayFromHere }) {
   const [sans, setSans] = useState([])
 
   const steps = useMemo(() => buildLine(sans), [sans])
@@ -36,6 +36,14 @@ export default function ExploreMode() {
         <button data-testid="explore-back" onClick={() => setSans((p) => p.slice(0, -1))}>◀ 1手戻す</button>
         <button data-testid="explore-reset" onClick={() => setSans([])}>最初から</button>
       </div>
+
+      {onPlayFromHere && (
+        <div style={{ margin: '8px 0' }}>
+          <button data-testid="play-from-here" onClick={() => onPlayFromHere(current.fen)}>
+            🤖 この局面からコンピュータと対局
+          </button>
+        </div>
+      )}
     </div>
   )
 }
