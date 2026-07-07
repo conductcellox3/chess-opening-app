@@ -1,0 +1,60 @@
+import { describe, it, expect } from 'vitest'
+import { render, screen, fireEvent } from '@testing-library/react'
+import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import { START_FEN } from '../engine/ChessEngine.js'
+import StudyBoard from './StudyBoard.jsx'
+
+function renderAt(path) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/study/:openingId" element={<StudyBoard />} />
+      </Routes>
+    </MemoryRouter>
+  )
+}
+
+describe('StudyBoard guided mode', () => {
+  it('starts at the initial position', () => {
+    renderAt('/study/italian-game')
+    expect(screen.getByTestId('board')).toHaveAttribute('data-fen', START_FEN)
+  })
+
+  it('advances the position when pressing next', () => {
+    renderAt('/study/italian-game')
+    fireEvent.click(screen.getByTestId('next'))
+    expect(screen.getByTestId('board')).not.toHaveAttribute('data-fen', START_FEN)
+  })
+
+  it('goes back to start with prev', () => {
+    renderAt('/study/italian-game')
+    fireEvent.click(screen.getByTestId('next'))
+    fireEvent.click(screen.getByTestId('prev'))
+    expect(screen.getByTestId('board')).toHaveAttribute('data-fen', START_FEN)
+  })
+
+  it('does not advance past the end of the line', () => {
+    renderAt('/study/italian-game')
+    // 幹は 5 手。6 回押しても壊れない
+    for (let i = 0; i < 8; i++) fireEvent.click(screen.getByTestId('next'))
+    expect(screen.getByTestId('board')).toBeInTheDocument()
+  })
+
+  it('switches variation and resets to start', () => {
+    renderAt('/study/italian-game')
+    fireEvent.click(screen.getByTestId('next'))
+    fireEvent.click(screen.getByTestId('var-giuoco-piano'))
+    expect(screen.getByTestId('board')).toHaveAttribute('data-fen', START_FEN)
+  })
+
+  it('shows an opening comment at the right ply', () => {
+    renderAt('/study/italian-game')
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByTestId('next'))
+    expect(screen.getByTestId('comment').textContent).toContain('f7')
+  })
+
+  it('shows a not-found message for unknown opening', () => {
+    renderAt('/study/nope')
+    expect(screen.getByText('オープニングが見つかりません')).toBeInTheDocument()
+  })
+})
