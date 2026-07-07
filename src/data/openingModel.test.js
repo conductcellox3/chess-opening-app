@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { normalizeCurated, resolveLine, resolveComments } from './openingModel.js'
+import { normalizeCurated, resolveLine, resolveComments, enumerateLines } from './openingModel.js'
 
 const raw = {
   id: 'italian-game',
@@ -37,6 +37,18 @@ describe('resolveLine', () => {
   })
   it('throws on unknown variation id', () => {
     expect(() => resolveLine(normalizeCurated(raw), 'nope')).toThrow()
+  })
+})
+
+describe('enumerateLines', () => {
+  it('lists the trunk and each variation with names and full lines', () => {
+    const raw2 = {
+      id: 'x', name: '幹の名', moves: ['e4', 'e5'],
+      variations: [{ id: 'v1', name: 'V1', fromPly: 2, moves: ['Nf3'] }],
+    }
+    const lines = enumerateLines(normalizeCurated(raw2))
+    expect(lines[0]).toEqual({ openingId: 'x', variationId: null, name: '幹の名', line: ['e4', 'e5'] })
+    expect(lines[1]).toEqual({ openingId: 'x', variationId: 'v1', name: 'V1', line: ['e4', 'e5', 'Nf3'] })
   })
 })
 
