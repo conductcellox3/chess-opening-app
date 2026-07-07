@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { loadOpenings } from '../data/OpeningStore.js'
+import { loadOpenings, getOpeningById } from '../data/OpeningStore.js'
+import { getFavorites } from '../data/UserData.js'
 import { buildQuizSession } from '../quiz/QuizEngine.js'
 import NextMoveQuiz from '../quiz/NextMoveQuiz.jsx'
 import NameQuiz from '../quiz/NameQuiz.jsx'
@@ -26,7 +27,14 @@ export default function QuizScreen() {
   const [score, setScore] = useState({ correct: 0, total: 0 })
 
   function start() {
-    const inRange = range === 'all' ? openings : openings.filter((o) => o.category === range)
+    let inRange
+    if (range === 'favorites') {
+      inRange = getFavorites().map((id) => getOpeningById(id)).filter(Boolean)
+    } else if (range === 'all') {
+      inRange = openings
+    } else {
+      inRange = openings.filter((o) => o.category === range)
+    }
     const qs = buildQuizSession({ type, openings: inRange, count: 8 })
     setQuestions(qs)
     setPhase('play')
@@ -78,6 +86,7 @@ export default function QuizScreen() {
       <p style={{ margin: '12px 0 4px', color: '#666' }}>範囲</p>
       <div className="variation-chips">
         <button data-testid="range-all" onClick={() => setRange('all')} aria-pressed={range === 'all'}>全オープニング</button>
+        <button data-testid="range-favorites" onClick={() => setRange('favorites')} aria-pressed={range === 'favorites'}>お気に入り</button>
         {categories.map((c) => (
           <button key={c} data-testid={`range-${c}`} onClick={() => setRange(c)} aria-pressed={range === c}>{c}</button>
         ))}
