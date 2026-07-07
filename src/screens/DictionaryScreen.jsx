@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { searchDictionary, getCategories } from '../data/OpeningStore.js'
+import FavoriteButton from '../components/FavoriteButton.jsx'
 
 const LIMIT = 200
 
@@ -39,7 +40,10 @@ export default function DictionaryScreen() {
           <Link key={o.id} data-testid="dict-item" to={`/study/${o.id}`}
             style={{ textDecoration: 'none', color: 'inherit', border: '1px solid #eee', borderRadius: 8, padding: '8px 10px' }}>
             <div style={{ fontSize: 12, color: '#888' }}>{o.eco}・{o.category}・{o.trunk.length}手</div>
-            <div style={{ fontWeight: 'bold' }}>{o.name}</div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+              <div style={{ fontWeight: 'bold' }}>{o.name}</div>
+              <FavoriteButton id={o.id} />
+            </div>
             {o.nameJa && o.nameEn !== o.name && (
               <div style={{ fontSize: 12, color: '#888' }}>{o.nameEn}</div>
             )}

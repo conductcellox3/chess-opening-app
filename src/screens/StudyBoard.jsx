@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getOpeningById } from '../data/OpeningStore.js'
 import { detailUrl } from '../data/detailUrl.js'
+import FavoriteButton from '../components/FavoriteButton.jsx'
 import GuideMode from './study/GuideMode.jsx'
 import ExploreMode from './study/ExploreMode.jsx'
 import NextMoveQuiz from '../quiz/NextMoveQuiz.jsx'
@@ -29,7 +30,10 @@ export default function StudyBoard() {
 
   return (
     <div style={{ padding: 12 }}>
-      <h2 style={{ margin: '4px 0' }}>{opening.name}</h2>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <h2 style={{ margin: '4px 0' }}>{opening.name}</h2>
+        <FavoriteButton id={opening.id} />
+      </div>
       <a
         data-testid="detail-link"
         href={detailUrl(opening)}
