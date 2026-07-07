@@ -36,6 +36,12 @@ export default function StudyBoard() {
     return () => clearInterval(intervalRef.current)
   }, [playing, atEnd, steps.length])
 
+  useEffect(() => {
+    setPly(0)
+    setVariationId(undefined)
+    setPlaying(false)
+  }, [openingId])
+
   if (!opening) {
     return <p style={{ padding: 16 }}>オープニングが見つかりません</p>
   }

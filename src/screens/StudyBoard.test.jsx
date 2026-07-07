@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import { MemoryRouter, Routes, Route, useNavigate } from 'react-router-dom'
 import { START_FEN } from '../engine/ChessEngine.js'
 import StudyBoard from './StudyBoard.jsx'
 
@@ -35,9 +35,10 @@ describe('StudyBoard guided mode', () => {
 
   it('does not advance past the end of the line', () => {
     renderAt('/study/italian-game')
-    // 幹は 5 手。6 回押しても壊れない
     for (let i = 0; i < 8; i++) fireEvent.click(screen.getByTestId('next'))
-    expect(screen.getByTestId('board')).toBeInTheDocument()
+    const fenAtEnd = screen.getByTestId('board').getAttribute('data-fen')
+    fireEvent.click(screen.getByTestId('next'))
+    expect(screen.getByTestId('board')).toHaveAttribute('data-fen', fenAtEnd)
   })
 
   it('switches variation and resets to start', () => {
@@ -56,5 +57,25 @@ describe('StudyBoard guided mode', () => {
   it('shows a not-found message for unknown opening', () => {
     renderAt('/study/nope')
     expect(screen.getByText('オープニングが見つかりません')).toBeInTheDocument()
+  })
+
+  it('resets to start when navigating to a different opening', () => {
+    function Nav() {
+      const nav = useNavigate()
+      return <button data-testid="go-sicilian" onClick={() => nav('/study/sicilian-defense')}>go</button>
+    }
+    render(
+      <MemoryRouter initialEntries={['/study/italian-game']}>
+        <Nav />
+        <Routes>
+          <Route path="/study/:openingId" element={<StudyBoard />} />
+        </Routes>
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByTestId('next'))
+    fireEvent.click(screen.getByTestId('next'))
+    fireEvent.click(screen.getByTestId('go-sicilian'))
+    expect(screen.getByRole('heading', { name: 'シシリアン・ディフェンス' })).toBeInTheDocument()
+    expect(screen.getByTestId('board')).toHaveAttribute('data-fen', START_FEN)
   })
 })
