@@ -70,7 +70,7 @@ export default function StudyBoard() {
     <div style={{ padding: 12 }}>
       <h2 style={{ margin: '4px 0' }}>{opening.name}</h2>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '8px 0' }}>
+      <div className="variation-chips">
         <button data-testid="var-trunk"
           onClick={() => selectVariation(undefined)}
           aria-pressed={!effVariationId}>幹</button>
@@ -81,9 +81,13 @@ export default function StudyBoard() {
         ))}
       </div>
 
+      <p style={{ fontSize: 13, color: '#666', margin: '8px 0 2px' }}>{effPly} / {steps.length - 1} 手目</p>
+      <p data-testid="comment"
+        style={{ minHeight: '3.5em', margin: '0 0 8px', lineHeight: 1.5 }}>{commentText}</p>
+
       <BoardView fen={current.fen} orientation={orientation} lastMove={lastMove} />
 
-      <div style={{ display: 'flex', gap: 8, margin: '10px 0' }}>
+      <div className="study-controls">
         <button data-testid="prev" onClick={() => setPly((p) => Math.max(p - 1, 0))}>◀</button>
         <button data-testid="autoplay" onClick={() => setPlaying((v) => !v)}>
           {playing ? '⏸' : '▶自動'}
@@ -93,9 +97,6 @@ export default function StudyBoard() {
         <button data-testid="flip"
           onClick={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))}>盤反転</button>
       </div>
-
-      <p style={{ fontSize: 13, color: '#666' }}>{effPly} / {steps.length - 1} 手目</p>
-      <p data-testid="comment" style={{ minHeight: '3em' }}>{commentText}</p>
     </div>
   )
 }

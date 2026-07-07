@@ -1,4 +1,36 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, sans-serif; background: #f5f5f5; color: #222; }
 #root { max-width: 480px; margin: 0 auto; min-height: 100vh; background: #fff; }
-button { font: inherit; }
+
+/* 全ボタン共通：指で押しやすい最小タップ領域（44px 以上） */
+button {
+  font: inherit;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+}
+button:active { background: #e9e9e9; }
+/* 選択中のバリエーションを色で示す */
+button[aria-pressed="true"] { background: #d7e8ff; border-color: #4a90d9; font-weight: bold; }
+
+/* バリエーションのチップ：すっきり見やすいコンパクトサイズ（全ボタン共通の大きめ指定を上書き） */
+.variation-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.variation-chips button {
+  min-height: 0;
+  padding: 5px 10px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+
+/* 学習盤の主要コントロール：電車内でも片手で押し間違えない大きめのタップ領域（左寄せ維持） */
+.study-controls { display: flex; gap: 10px; margin: 12px 0; flex-wrap: wrap; }
+.study-controls button {
+  min-height: 56px;
+  min-width: 64px;
+  font-size: 20px;
+  padding: 8px 18px;
+}
