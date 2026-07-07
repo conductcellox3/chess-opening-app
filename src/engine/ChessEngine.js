@@ -35,6 +35,22 @@ export function isLegalSan(fen, san) {
 }
 
 /**
+ * 指定局面で from→to の手を適用し、SAN と適用後の FEN を返す（成りはクイーン固定）。
+ * 非合法なら null。
+ * @param {string} fen @param {string} from @param {string} to
+ * @returns {{san:string, fen:string}|null}
+ */
+export function applyMove(fen, from, to) {
+  const game = new Chess(fen)
+  try {
+    const move = game.move({ from, to, promotion: 'q' })
+    return { san: move.san, fen: game.fen() }
+  } catch {
+    return null
+  }
+}
+
+/**
  * 指定局面で from→to の手を SAN で返す（成りはクイーン固定）。非合法なら null。
  * @param {string} fen @param {string} from @param {string} to
  * @returns {string|null}

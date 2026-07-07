@@ -6,11 +6,16 @@ vi.mock('../components/BoardView.jsx', () => ({ default: ({ fen }) => <div data-
 
 const q = {
   type: 'reorder', openingId: 'sicilian-defense', variationId: null,
+  name: 'シシリアン・ディフェンス',
   prompt: '手を正しい順にタップしてください',
   payload: { orderedSans: ['e4', 'c5'], shuffledSans: ['c5', 'e4'] },
 }
 
 describe('ReorderQuiz', () => {
+  it('shows the opening name for the question', () => {
+    render(<ReorderQuiz questions={[q]} onFinish={() => {}} />)
+    expect(screen.getByTestId('reorder-name').textContent).toContain('シシリアン・ディフェンス')
+  })
   it('accepts moves tapped in the correct order and finishes', () => {
     const onFinish = vi.fn()
     render(<ReorderQuiz questions={[q]} onFinish={onFinish} />)

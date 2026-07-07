@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { START_FEN, buildLine, isLegalSan, moveToSan } from './ChessEngine.js'
+import { START_FEN, buildLine, isLegalSan, moveToSan, applyMove } from './ChessEngine.js'
 
 describe('buildLine', () => {
   it('returns start position as index 0 with null move', () => {
@@ -29,6 +29,17 @@ describe('isLegalSan', () => {
   })
   it('returns false for an illegal move', () => {
     expect(isLegalSan(START_FEN, 'e5')).toBe(false)
+  })
+})
+
+describe('applyMove', () => {
+  it('returns san and resulting fen for a legal move', () => {
+    const r = applyMove(START_FEN, 'e2', 'e4')
+    expect(r.san).toBe('e4')
+    expect(r.fen).toContain(' b ') // 適用後は黒番
+  })
+  it('returns null for an illegal move', () => {
+    expect(applyMove(START_FEN, 'e2', 'e5')).toBeNull()
   })
 })
 

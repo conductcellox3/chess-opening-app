@@ -40,7 +40,12 @@ export default function ReorderQuiz({ questions, onFinish }) {
 
   return (
     <div>
-      <p style={{ margin: '8px 0' }}>{q.prompt}（{idx + 1}/{questions.length}）</p>
+      <p style={{ margin: '8px 0 2px' }}>{q.prompt}（{idx + 1}/{questions.length}）</p>
+      {q.name && (
+        <p data-testid="reorder-name" style={{ margin: '0 0 6px', fontWeight: 'bold' }}>
+          📖 {q.name}
+        </p>
+      )}
       <p data-testid="feedback" style={{ minHeight: '1.5em', fontWeight: 'bold' }}>{note}</p>
       <div className="variation-chips">
         {shuffledSans.map((san, i) => (

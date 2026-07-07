@@ -22,6 +22,7 @@ describe('generateNextMove', () => {
   it('builds a next-move question for a given ply', () => {
     const q = generateNextMove(italian, null, 3) // 3手目 = Nf3
     expect(q.type).toBe('next-move')
+    expect(q.name).toBe('イタリアン・ゲーム')
     expect(q.answerSanEquals ?? q.payload.answerSan).toBe('Nf3')
     expect(q.payload.answerFrom).toBe('g1')
     expect(q.payload.answerTo).toBe('f3')
@@ -51,8 +52,9 @@ describe('generateName', () => {
 
 describe('generateReorder', () => {
   it('shuffles into a different order than the original', () => {
-    const target = { openingId: 'italian-game', variationId: null, name: 'x', line: ['e4','e5','Nf3','Nc6','Bc4'] }
+    const target = { openingId: 'italian-game', variationId: null, name: 'イタリアン・ゲーム', line: ['e4','e5','Nf3','Nc6','Bc4'] }
     const q = generateReorder(target, () => 0.42)
+    expect(q.name).toBe('イタリアン・ゲーム')
     expect(q.payload.orderedSans).toEqual(['e4','e5','Nf3','Nc6','Bc4'])
     expect(q.payload.shuffledSans).toHaveLength(5)
     expect(q.payload.shuffledSans.slice().sort()).toEqual(q.payload.orderedSans.slice().sort())

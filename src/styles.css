@@ -25,6 +25,14 @@ button[aria-pressed="true"] { background: #d7e8ff; border-color: #4a90d9; font-w
   font-size: 13px;
   border-radius: 6px;
 }
+/* 並べ替えクイズ等で使用済み（正しく置いた）チップはグレーアウト */
+.variation-chips button:disabled {
+  background: #e0e0e0;
+  color: #9e9e9e;
+  border-color: #d5d5d5;
+  text-decoration: line-through;
+  cursor: default;
+}
 
 /* 学習盤の主要コントロール：電車内でも片手で押し間違えない大きめのタップ領域（左寄せ維持） */
 .study-controls { display: flex; gap: 10px; margin: 12px 0; flex-wrap: wrap; }
