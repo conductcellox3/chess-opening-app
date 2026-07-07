@@ -5,6 +5,7 @@ export default function TabBar() {
   const homeActive = pathname === '/' || pathname.startsWith('/study')
   const dictActive = pathname.startsWith('/dictionary')
   const quizActive = pathname.startsWith('/quiz')
+  const favActive = pathname.startsWith('/favorites')
   return (
     <nav className="tab-bar">
       <Link data-testid="tab-home" to="/" aria-current={homeActive ? 'page' : undefined}>
@@ -15,6 +16,9 @@ export default function TabBar() {
       </Link>
       <Link data-testid="tab-quiz" to="/quiz" aria-current={quizActive ? 'page' : undefined}>
         🧩<span>クイズ</span>
+      </Link>
+      <Link data-testid="tab-favorites" to="/favorites" aria-current={favActive ? 'page' : undefined}>
+        ⭐<span>お気に入り</span>
       </Link>
     </nav>
   )
