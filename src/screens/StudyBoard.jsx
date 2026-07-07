@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getOpeningById } from '../data/OpeningStore.js'
 import GuideMode from './study/GuideMode.jsx'
+import ExploreMode from './study/ExploreMode.jsx'
 import NextMoveQuiz from '../quiz/NextMoveQuiz.jsx'
 import { buildQuizSession } from '../quiz/QuizEngine.js'
 
@@ -37,7 +38,7 @@ export default function StudyBoard() {
           onFinish={() => setMode('guide')}
         />
       )}
-      {mode === 'explore' && <p data-testid="mode-explore-body">（探索は準備中）</p>}
+      {mode === 'explore' && <ExploreMode key={openingId} opening={opening} />}
     </div>
   )
 }
