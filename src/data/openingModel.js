@@ -42,6 +42,26 @@ export function resolveLine(opening, variationId) {
 }
 
 /**
+ * 幹と各バリエーションを {openingId, variationId, name, line} の配列で返す。
+ * @param {object} opening
+ * @returns {{openingId:string, variationId:string|null, name:string, line:string[]}[]}
+ */
+export function enumerateLines(opening) {
+  const lines = [
+    { openingId: opening.id, variationId: null, name: opening.name, line: opening.trunk },
+  ]
+  for (const v of opening.variations) {
+    lines.push({
+      openingId: opening.id,
+      variationId: v.id,
+      name: v.name,
+      line: resolveLine(opening, v.id),
+    })
+  }
+  return lines
+}
+
+/**
  * 絶対 ply をキーにした日本語コメント map。
  * @param {object} opening
  * @param {string} [variationId]
