@@ -6,9 +6,12 @@ import QuizScreen from './screens/QuizScreen.jsx'
 import DictionaryScreen from './screens/DictionaryScreen.jsx'
 import FavoritesScreen from './screens/FavoritesScreen.jsx'
 
+// GitHub Pages のサブパス配信に対応（本番は '/chess-opening-app/'、開発/テストは '/'）。
+const basename = import.meta.env.BASE_URL.replace(/\/+$/, '') || '/'
+
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <Routes>
         <Route element={<AppShell />}>
           <Route path="/" element={<Home />} />
