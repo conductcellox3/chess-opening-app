@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { normalizeCurated, resolveLine, resolveComments, enumerateLines } from './openingModel.js'
+import { normalizeCurated, resolveLine, resolveComments, enumerateLines, normalizeDictionary } from './openingModel.js'
 
 const raw = {
   id: 'italian-game',
@@ -57,6 +57,28 @@ describe('resolveComments', () => {
     const c = resolveComments(normalizeCurated(raw), 'giuoco-piano')
     expect(c[5]).toBe('ビショップを c4 へ')  // 幹
     expect(c[6]).toBe('静かな展開')          // fromPly(5) + 相対1
+  })
+})
+
+describe('normalizeDictionary', () => {
+  it('normalizes a dictionary entry, preferring the japanese name for display', () => {
+    const o = normalizeDictionary({
+      id: 'dict-b90-x', eco: 'B90', name: 'Sicilian Defense: Najdorf Variation',
+      nameJa: 'シシリアン・ディフェンス：Najdorf Variation', category: '1.e4系',
+      moves: ['e4', 'c5'], refUrl: 'http://x',
+    })
+    expect(o.source).toBe('dictionary')
+    expect(o.name).toBe('シシリアン・ディフェンス：Najdorf Variation') // 表示は日本語優先
+    expect(o.nameEn).toBe('Sicilian Defense: Najdorf Variation')
+    expect(o.trunk).toEqual(['e4', 'c5'])
+    expect(o.variations).toEqual([])
+    expect(o.refUrl).toBe('http://x')
+  })
+  it('falls back to the english name when no japanese name', () => {
+    const o = normalizeDictionary({ id: 'dict-a00-x', eco: 'A00', name: 'Amar Opening', category: 'その他', moves: ['Nh3'] })
+    expect(o.name).toBe('Amar Opening')
+    expect(o.nameJa).toBeNull()
+    expect(o.refUrl).toBeNull()
   })
 })
 
