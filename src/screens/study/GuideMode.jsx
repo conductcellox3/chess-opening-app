@@ -3,7 +3,7 @@ import { resolveLine, resolveComments } from '../../data/openingModel.js'
 import { buildLine } from '../../engine/ChessEngine.js'
 import BoardView from '../../components/BoardView.jsx'
 
-export default function GuideMode({ opening }) {
+export default function GuideMode({ opening, onPlayFromHere }) {
   const [variationId, setVariationId] = useState(undefined)
   const [ply, setPly] = useState(0)
   const [orientation, setOrientation] = useState('white')
@@ -47,6 +47,14 @@ export default function GuideMode({ opening }) {
         <button data-testid="next" onClick={() => setPly((p) => Math.min(p + 1, steps.length - 1))}>▶</button>
         <button data-testid="flip" onClick={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))}>盤反転</button>
       </div>
+
+      {onPlayFromHere && (
+        <div style={{ margin: '8px 0' }}>
+          <button data-testid="play-from-here" onClick={() => onPlayFromHere(current.fen)}>
+            🤖 この局面からコンピュータと対局
+          </button>
+        </div>
+      )}
     </div>
   )
 }

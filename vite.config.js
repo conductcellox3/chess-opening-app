@@ -32,9 +32,10 @@ export default defineConfig(({ mode }) => {
             ],
           },
           workbox: {
-            // dictionary は JS バンドルに内蔵。シェル＋バンドル＋アセットをプリキャッシュ → オフライン
-            globPatterns: ['**/*.{js,css,html,svg,json,woff2}'],
-            maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+            // dictionary は JS バンドルに内蔵。シェル＋バンドル＋アセット＋Stockfish(wasm)を
+            // プリキャッシュ → オフラインでも対局可（wasm ~7MB のため上限を引き上げる）。
+            globPatterns: ['**/*.{js,css,html,svg,json,woff2,wasm}'],
+            maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
             navigateFallback: base + 'index.html',
           },
         }),

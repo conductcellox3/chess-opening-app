@@ -1,10 +1,13 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { START_FEN } from '../engine/ChessEngine.js'
 import { detailUrl } from '../data/detailUrl.js'
 import { searchDictionary } from '../data/OpeningStore.js'
 import StudyBoard from './StudyBoard.jsx'
+
+vi.mock('../engine/createEngine.js', () => ({ createEngine: () => ({ init: () => Promise.resolve(), setSkill: () => {}, bestMove: () => Promise.resolve('e7e5'), dispose: () => {} }) }))
+vi.mock('./PlayVsEngine.jsx', () => ({ default: () => <div data-testid="play-screen">対局</div> }))
 
 function renderAt(path) {
   return render(
@@ -48,5 +51,16 @@ describe('StudyBoard shell', () => {
   it('shows a favorite toggle for the opening', () => {
     renderAt('/study/italian-game')
     expect(screen.getByTestId('fav-btn')).toBeInTheDocument()
+  })
+  it('enters play mode from the guide button', () => {
+    renderAt('/study/italian-game')
+    fireEvent.click(screen.getByTestId('play-from-here'))
+    expect(screen.getByTestId('play-screen')).toBeInTheDocument()
+  })
+  it('enters play mode from the explore button', () => {
+    renderAt('/study/italian-game')
+    fireEvent.click(screen.getByTestId('mode-explore'))
+    fireEvent.click(screen.getByTestId('play-from-here'))
+    expect(screen.getByTestId('play-screen')).toBeInTheDocument()
   })
 })

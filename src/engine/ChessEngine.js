@@ -35,15 +35,14 @@ export function isLegalSan(fen, san) {
 }
 
 /**
- * 指定局面で from→to の手を適用し、SAN と適用後の FEN を返す（成りはクイーン固定）。
- * 非合法なら null。
- * @param {string} fen @param {string} from @param {string} to
+ * from→to を適用し {san, fen} を返す（既定の成りはクイーン）。非合法なら null。
+ * @param {string} fen @param {string} from @param {string} to @param {string} [promotion='q']
  * @returns {{san:string, fen:string}|null}
  */
-export function applyMove(fen, from, to) {
+export function applyMove(fen, from, to, promotion = 'q') {
   const game = new Chess(fen)
   try {
-    const move = game.move({ from, to, promotion: 'q' })
+    const move = game.move({ from, to, promotion })
     return { san: move.san, fen: game.fen() }
   } catch {
     return null
@@ -63,4 +62,20 @@ export function moveToSan(fen, from, to) {
   } catch {
     return null
   }
+}
+
+/** UCI 手を {from,to,promotion?} に分解 */
+export function uciToMove(uci) {
+  const move = { from: uci.slice(0, 2), to: uci.slice(2, 4) }
+  if (uci.length > 4) move.promotion = uci.slice(4, 5)
+  return move
+}
+
+/** 終局判定 */
+export function gameStatus(fen) {
+  const game = new Chess(fen)
+  if (game.isCheckmate()) return { over: true, result: 'checkmate' }
+  if (game.isStalemate()) return { over: true, result: 'stalemate' }
+  if (game.isDraw()) return { over: true, result: 'draw' }
+  return { over: false, result: null }
 }

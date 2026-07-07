@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { getFavorites, isFavorite, toggleFavorite } from './UserData.js'
+import { getFavorites, isFavorite, toggleFavorite, getDifficulty, setDifficulty } from './UserData.js'
 
 beforeEach(() => localStorage.clear())
 
@@ -23,5 +23,13 @@ describe('UserData favorites', () => {
   it('recovers from corrupted storage', () => {
     localStorage.setItem('chess-app:favorites', '{not json')
     expect(getFavorites()).toEqual([])
+  })
+})
+
+describe('UserData difficulty', () => {
+  it('defaults to medium and persists a choice', () => {
+    expect(getDifficulty()).toBe('medium')
+    setDifficulty('strong')
+    expect(getDifficulty()).toBe('strong')
   })
 })

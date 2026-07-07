@@ -31,3 +31,23 @@ export function toggleFavorite(id) {
   }
   return next
 }
+
+const DIFF_KEY = 'chess-app:difficulty'
+
+/** @returns {string} 保存済み難易度（未設定/破損時は 'medium'） */
+export function getDifficulty() {
+  try {
+    return localStorage.getItem(DIFF_KEY) || 'medium'
+  } catch {
+    return 'medium'
+  }
+}
+
+/** @param {string} key */
+export function setDifficulty(key) {
+  try {
+    localStorage.setItem(DIFF_KEY, key)
+  } catch {
+    /* 保存失敗は無視 */
+  }
+}
