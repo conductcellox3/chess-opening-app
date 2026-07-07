@@ -34,3 +34,17 @@ button[aria-pressed="true"] { background: #d7e8ff; border-color: #4a90d9; font-w
   font-size: 20px;
   padding: 8px 18px;
 }
+
+/* 下部タブバー */
+.app-shell { min-height: 100vh; }
+.app-main { padding-bottom: 64px; }  /* タブバー分の余白 */
+.tab-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; display: flex; border-top: 1px solid #ddd;
+  background: #fff;
+}
+.tab-bar a {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 56px; text-decoration: none; color: #666; font-size: 12px; gap: 2px;
+}
+.tab-bar a[aria-current="page"] { color: #1769c4; font-weight: bold; }
